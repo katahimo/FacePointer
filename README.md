@@ -22,7 +22,7 @@ FacePointerは、顔の動きだけで操作できるコミュニケーション
 ### 一般ユーザー (実行・インストール)
 1. [Releases](https://github.com/ohru131/FacePointer/releases) から最新の `FacePointer_x.x.x_x64_en-US.msi` をダウンロードしてインストールします。
 2. または、`FacePointer.exe` を直接実行してください。
-3. インストールせずに試す場合は、ブラウザ版 https://ohru131.github.io/FacePointer/ を開きます（カメラの許可が必要）。
+3. インストールせずに試す場合は、ブラウザ版 https://facepointer.katahimo.com/ を開きます（カメラの許可が必要）。
 
 ### ブラウザ版（GitHub Pages）
 - `main` へのpushで `.github/workflows/pages.yml` が `dist/` とMediaPipeモデルをGitHub Pagesへ自動デプロイします（Windowsビルドとは別ジョブで並行実行）。
@@ -118,7 +118,7 @@ winget install --id Bitwarden.BWS --exact                                    # b
 
 - `ブラウザ内蔵の音声` : 無料・通信なし・遅延なし。前もって作る必要なし（Web版を Edge で開くと「Nanami」など自然な声。デスクトップ版は Windows に入っている日本語の声）
 - `VOICEVOX: 話者（スタイル）` : 無料の音声合成ソフト [VOICEVOX](https://voicevox.hiroshiba.jp/) をこのPCで起動して使う。「VOICEVOX」欄の「話者を取得」で一覧に追加
-  - Web版・デスクトップ版から使うには、VOICEVOX の設定（`http://127.0.0.1:50021/setting`）の Allow Origin に `https://ohru131.github.io` と `http://tauri.localhost` を追加し、VOICEVOX を再起動（Safari からは使えません。デスクトップ版での接続は実機で要確認）
+  - Web版・デスクトップ版から使うには、VOICEVOX の設定（`http://127.0.0.1:50021/setting`）の Allow Origin に `https://facepointer.katahimo.com` と `http://tauri.localhost` を追加し、VOICEVOX を再起動（Safari からは使えません。デスクトップ版での接続は実機で要確認）
   - VOICEVOX で作った音声を公開するときは「VOICEVOX:キャラ名」のクレジット表記が必要（設定画面に表示）
 
 取得した一覧はブラウザに保存されます。Cloud TTS / VOICEVOX に変えて保存すると、まだ音声にしていない文の音声を裏で作り始めます（作成中も普通に話せます）。
