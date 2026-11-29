@@ -45,7 +45,10 @@ export const QUESTION_PRESETS = [
     // 体の不調だけ（お世話・気分転換・会話は別の質問へ）。気分が悪いは「気分は？」に置く
     {
         id: "q-what", emoji: "🤒", label: "体がつらい？", question: "体でつらいところはありますか？",
-        panelIds: ["base-0-1", "base-0-0", "p-breath", "base-0-2", "p-dry-mouth", "p-cant-sleep", "p-period"]
+        panelIds: ["base-0-1", "base-0-0", "p-breath", "base-0-2", "p-dry-mouth", "p-cant-sleep", "p-period"],
+        answers: [
+            { name: "大丈夫", emoji: "👌", sentence: "大丈夫です。" }
+        ]
     },
     {
         id: "q-pain-where", emoji: "🤕", label: "どこが痛い？", question: "どこが痛いですか？",
@@ -61,7 +64,8 @@ export const QUESTION_PRESETS = [
             { name: "足", icon: "media/body-leg.png", sentence: "足が痛いです。" },
             { name: "のど・気切", sentence: "のどか、気切のところが痛いです。" },
             { name: "おしり", sentence: "おしりが痛いです。" },
-            { name: "わからない", emoji: "❓", sentence: "どこが痛いかわかりません。" }
+            { name: "わからない", emoji: "❓", sentence: "どこが痛いかわかりません。" },
+            { name: "ない", emoji: "👌", sentence: "痛いところはありません。" }
         ]
     },
     {
@@ -70,7 +74,8 @@ export const QUESTION_PRESETS = [
             { name: "少し", emoji: "🙂", sentence: "少し痛いです。" },
             { name: "まあまあ", emoji: "😐", sentence: "まあまあ痛いです。" },
             { name: "とても", emoji: "😣", sentence: "とても痛いです。" },
-            { name: "がまんできない", emoji: "😭", sentence: "がまんできないほど痛いです。" }
+            { name: "がまんできない", emoji: "😭", sentence: "がまんできないほど痛いです。" },
+            { name: "痛くない", emoji: "👌", sentence: "痛くないです。" }
         ]
     },
     {
@@ -83,7 +88,8 @@ export const QUESTION_PRESETS = [
             { name: "手・腕", icon: "media/body-hand.png", sentence: "手か腕がかゆいです。" },
             { name: "足", icon: "media/body-leg.png", sentence: "足がかゆいです。" },
             { name: "おしり", sentence: "おしりがかゆいです。" },
-            { name: "わからない", emoji: "❓", sentence: "どこがかゆいかわかりません。" }
+            { name: "わからない", emoji: "❓", sentence: "どこがかゆいかわかりません。" },
+            { name: "ない", emoji: "👌", sentence: "かゆいところはありません。" }
         ]
     },
     {

@@ -82,6 +82,24 @@ test("質問バーで質問を切り替え、答えると質問文の横に出�
     await expect(page.locator(".simple-message-question")).toContainText("暑いですか？寒いですか？");
 });
 
+test("体がつらい？・どこが痛い？・痛さは？・かゆい所は？に否定の選択肢と画像がある", async ({ page }) => {
+    await openApp(page, { question_config_v1: JSON.stringify({ gridSize: "4x4" }) });
+    const checks = [
+        ["体がつらい？", "大丈夫"],
+        ["どこが痛い？", "ない"],
+        ["痛さは？", "痛くない"],
+        ["かゆい所は？", "ない"]
+    ];
+    for (const [questionLabel, answerName] of checks) {
+        await page.locator("#question-mode-bar .question-mode-btn", { hasText: questionLabel }).click();
+        const panel = page.locator(GRID_PANELS, { has: page.locator(".h-btn-text", { hasText: new RegExp(`^${answerName}$`) }) });
+        await expect(panel).toBeVisible();
+        await expect.poll(() => panel.locator("img.h-btn-icon").evaluate(
+            img => Boolean(img && img.complete && img.naturalWidth > 0 && img.getAttribute("src")?.startsWith("media/gen/"))
+        )).toBe(true);
+    }
+});
+
 test("休憩中は答えを選べず、再開で戻る", async ({ page }) => {
     await openApp(page);
     await page.locator("#simple-side-rest .h-btn", { hasText: "休憩" }).click();
