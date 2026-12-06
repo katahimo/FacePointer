@@ -12,7 +12,7 @@ import { SIMPLE_FILTER_ALL, buildSimpleSentence } from "../panels/catalog.js";
 import { getQuestionGridSize } from "../panels/layout.js";
 import {
     QUESTION_CONFIG_KEY, QUESTION_CUSTOM_KEY, QUESTION_DEFAULT_HIDDEN_IDS, QUESTION_PRESETS,
-    createQuestionIcon, getAnswerPanelCatalog, getDefaultQuestionAnswerKeys, getQuestionAnswerCandidates,
+    createQuestionIcon, getAllPresetAnswerKeys, getAnswerPanelCatalog, getDefaultQuestionAnswerKeys, getQuestionAnswerCandidates,
     getQuestionAnswers, getQuestionCatalog, getQuestionEmoji, getQuestionLabel, getVisibleQuestions,
     questionStore
 } from "./model.js";
@@ -594,7 +594,8 @@ export function saveQuestionEditor() {
         order: [...questionOrderDraft],
         answerLayouts: getQuestionAnswerLayoutsToSave(),
         gridSize: questionGridSizeSelect ? questionGridSizeSelect.value : questionStore.questionConfig.gridSize,
-        knownIds: QUESTION_PRESETS.map(q => q.id)
+        knownIds: QUESTION_PRESETS.map(q => q.id),
+        knownAnswerKeys: getAllPresetAnswerKeys()
     };
     try {
         localStorage.setItem(QUESTION_CUSTOM_KEY, JSON.stringify(questionCustomDraft));

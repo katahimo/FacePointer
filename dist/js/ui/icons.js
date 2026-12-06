@@ -3,8 +3,8 @@ import { GENERATED_ICONS } from "../../icon-images.js";
 
 const ICON_STYLE_KEY = "icon_style";
 const ICON_STYLE_DEFAULT = "simple";
-const ICON_STYLE_COMIC = "comic";
-const ICON_STYLE_COMIC2 = "comic2";
+// 選べる画風（以前あったヒーロー・ヒーロー2 は版権の心配があるので外した。選んでいた人は標準に戻す）
+const ICON_STYLES = [ICON_STYLE_DEFAULT, "cute"];
 
 export function resolveIconPath(iconPath) {
     if (!iconPath || !iconPath.endsWith(".png")) return iconPath;
@@ -13,12 +13,11 @@ export function resolveIconPath(iconPath) {
         if (iconPath.startsWith("media/menu-")) return iconPath;
         return iconPath.replace(".png", "-cute.png");
     }
-    if (iconStyle === ICON_STYLE_COMIC) return iconPath.replace(".png", "-comic.png");
-    if (iconStyle === ICON_STYLE_COMIC2) return iconPath.replace(".png", "-comic2.png");
     return iconPath;
 }
 
-export let iconStyle = localStorage.getItem(ICON_STYLE_KEY) || ICON_STYLE_DEFAULT;
+const savedIconStyle = localStorage.getItem(ICON_STYLE_KEY);
+export let iconStyle = ICON_STYLES.includes(savedIconStyle) ? savedIconStyle : ICON_STYLE_DEFAULT;
 
 export function saveIconStyle(style) {
     iconStyle = style;

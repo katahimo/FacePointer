@@ -100,6 +100,28 @@ test("体がつらい？・どこが痛い？・痛さは？・かゆい所は�
     }
 });
 
+test("答えを編集した質問にも後から増えた答えが入り、外した答えは戻らない", async ({ page }) => {
+    // 否定の答えを足す前に、どこが痛い？の答えを外して保存していた設定（knownAnswerKeys なし）
+    await openApp(page, {
+        question_config_v1: JSON.stringify({
+            gridSize: "4x4",
+            answerLayouts: { "q-pain-where": ["q-pain-where#0", "q-pain-where#1", "q-pain-where#11"] }
+        })
+    });
+    await page.locator("#question-mode-bar .question-mode-btn", { hasText: "どこが痛い？" }).click();
+    const names = () => page.locator(`${GRID_PANELS} .h-btn-text`).allTextContents();
+    await expect.poll(names).toEqual(["頭", "首", "わからない", "ない"]);
+
+    // 設定で「ない」を外して保存すると、次の起動でも戻らない
+    await openSettingsTab(page, "question-tab");
+    await page.locator("#question-answer-select").selectOption("q-pain-where");
+    await page.locator(".layout-tile", { has: page.locator(".layout-tile-name", { hasText: /^ない$/ }) }).locator(".layout-tile-remove").click();
+    await saveSettings(page);
+    await page.reload();
+    await page.locator("#question-mode-bar .question-mode-btn", { hasText: "どこが痛い？" }).click();
+    await expect.poll(names).toEqual(["頭", "首", "わからない"]);
+});
+
 test("休憩中は答えを選べず、再開で戻る", async ({ page }) => {
     await openApp(page);
     await page.locator("#simple-side-rest .h-btn", { hasText: "休憩" }).click();

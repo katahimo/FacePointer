@@ -79,7 +79,6 @@ const SIMPLE_EXTRA_PRESETS = [
     { id: "p-feel-bad", group: "体調", name: "気分が悪い", icon: "media/symptom-feel.png", sentence: "気分が悪いです。" },
     { id: "p-breath", group: "体調", name: "息が苦しい", emoji: "😮‍💨", sentence: "息が苦しいです。" },
     { id: "p-dry-mouth", group: "体調", name: "口が乾く", emoji: "💧", sentence: "口が乾いています。しめらせてください。" },
-    { id: "p-period", group: "体調", name: "生理かも", emoji: "🩸", sentence: "生理が来たかもしれません。" },
     { id: "p-cant-sleep", group: "体調", name: "眠れない", emoji: "😣", sentence: "眠れません。" },
     // ケア・身だしなみ
     { id: "p-call", group: "ケア", name: "看護師さん呼んで", emoji: "🔔", sentence: "看護師さんを呼んでください。" },
