@@ -17,6 +17,8 @@ export const QUESTION_MODE_LAST_KEY = "question_mode_last_id";
 export const QUESTION_DEFAULT_HIDDEN_IDS = ["q-yes-no", "q-other"];
 // knownIds を持たない古い設定が、すでに知っている質問（このあとに足した質問だけ既定の非表示を当てる）
 const QUESTION_LEGACY_PRESET_IDS = ["q-yes-no", "q-pain-where", "q-pain-level", "q-itch-where", "q-feeling", "q-temperature", "q-position", "q-want", "q-who"];
+// knownAnswerKeys を持たない古い設定にとって新しい答え（答えを編集した質問の末尾に足す。ほかの答えは知っているものとする）
+const QUESTION_LEGACY_NEW_ANSWER_KEYS = ["q-what#0", "q-pain-where#12", "q-pain-level#4", "q-itch-where#8"];
 // お話モードの相づちも答えの候補にする（このグループ名で並ぶ）
 const QUESTION_PANEL_GROUP_AIZUCHI = "相づち";
 // 回答がないまま放置されたら元の画面へ戻す
@@ -45,7 +47,7 @@ export const QUESTION_PRESETS = [
     // 体の不調だけ（お世話・気分転換・会話は別の質問へ）。気分が悪いは「気分は？」に置く
     {
         id: "q-what", emoji: "🤒", label: "体がつらい？", question: "体でつらいところはありますか？",
-        panelIds: ["base-0-1", "base-0-0", "p-breath", "base-0-2", "p-dry-mouth", "p-cant-sleep", "p-period"],
+        panelIds: ["base-0-1", "base-0-0", "p-breath", "base-0-2", "p-dry-mouth", "p-cant-sleep"],
         answers: [
             { name: "大丈夫", emoji: "👌", sentence: "大丈夫です。" }
         ]
@@ -220,6 +222,29 @@ function sanitizeQuestionAnswerLayouts(raw) {
     return result;
 }
 
+// プリセットの質問に書いた答えの key（「質問id#番号」）
+function getPresetAnswerKeys(q) {
+    return (Array.isArray(q.answers) ? q.answers : []).map((answer, i) => `${q.id}#${getQuestionAnswerNumber(answer, i)}`);
+}
+
+// 答えを編集したプリセットの質問に、後から増えた答え（まだ知らない答え）を末尾に足す。
+// 外した答えは知っている答えなので戻さない（保存のとき、今ある答えをすべて知っている答えにする）
+function addNewPresetAnswers(answerLayouts, knownAnswerKeys) {
+    const known = new Set(knownAnswerKeys);
+    QUESTION_PRESETS.forEach((q) => {
+        const keys = answerLayouts[q.id];
+        if (!keys) return;
+        getPresetAnswerKeys(q).forEach((key) => {
+            if (!known.has(key) && !keys.includes(key)) keys.push(key);
+        });
+    });
+    return answerLayouts;
+}
+
+export function getAllPresetAnswerKeys() {
+    return QUESTION_PRESETS.flatMap(getPresetAnswerKeys);
+}
+
 function loadQuestionConfig() {
     const presetIds = QUESTION_PRESETS.map(q => q.id);
     try {
@@ -227,6 +252,8 @@ function loadQuestionConfig() {
         const hiddenIds = Array.isArray(parsed?.hiddenIds) ? parsed.hiddenIds.filter(id => typeof id === "string") : [];
         const knownIds = Array.isArray(parsed?.knownIds) ? parsed.knownIds
             : parsed?.defaultHiddenApplied === true ? QUESTION_LEGACY_PRESET_IDS : [];
+        const knownAnswerKeys = Array.isArray(parsed?.knownAnswerKeys) ? parsed.knownAnswerKeys
+            : getAllPresetAnswerKeys().filter(key => !QUESTION_LEGACY_NEW_ANSWER_KEYS.includes(key));
         QUESTION_DEFAULT_HIDDEN_IDS.forEach((id) => {
             if (!knownIds.includes(id) && !hiddenIds.includes(id)) hiddenIds.push(id);
         });
@@ -234,14 +261,15 @@ function loadQuestionConfig() {
             hiddenIds,
             speakQuestion: parsed?.speakQuestion !== false,
             order: Array.isArray(parsed?.order) ? parsed.order.filter(id => typeof id === "string") : [],
-            answerLayouts: sanitizeQuestionAnswerLayouts(parsed?.answerLayouts),
+            answerLayouts: addNewPresetAnswers(sanitizeQuestionAnswerLayouts(parsed?.answerLayouts), knownAnswerKeys),
             // 回答パネルの数: 自動のときの最大。以前の質問ごとの固定（gridSizes）は使わない。
             // 未設定（廃止したシンプルモードと同じ数）は、その数（今のお話モードの数）を引き継ぐ
             gridSize: SIMPLE_GRID_SIZES[parsed?.gridSize] ? parsed.gridSize : panelStore.simpleConfig.gridSize,
-            knownIds: presetIds
+            knownIds: presetIds,
+            knownAnswerKeys: getAllPresetAnswerKeys()
         };
     } catch {
-        return { hiddenIds: [...QUESTION_DEFAULT_HIDDEN_IDS], speakQuestion: true, order: [], answerLayouts: {}, gridSize: panelStore.simpleConfig.gridSize, knownIds: presetIds };
+        return { hiddenIds: [...QUESTION_DEFAULT_HIDDEN_IDS], speakQuestion: true, order: [], answerLayouts: {}, gridSize: panelStore.simpleConfig.gridSize, knownIds: presetIds, knownAnswerKeys: getAllPresetAnswerKeys() };
     }
 }
 
