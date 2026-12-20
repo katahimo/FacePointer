@@ -134,6 +134,24 @@ winget install --id Bitwarden.BWS --exact                                    # b
 
 ※ APIキーが設定されていない、または通信エラーが発生した場合は、OS標準の日本語音声（Microsoft Nanami等）が自動的に選択されます。
 
+### 質問モードの同梱音声
+既定の質問文と答えの文（133 文）の音声は、リポジトリの `dist/media/voice/` に Ogg Opus（32 kbps・モノラル）で入っています。API Key を設定しなくても、また音声データを作成しなくても、質問モードはこの音声で話します。
+
+- 再生の順序: ブラウザに保存した音声 → 同梱音声 → 合成 → ブラウザ内蔵の音声。TTSモデルで「ブラウザ内蔵の音声」を選んだ場合、同梱音声は使いません。
+- 同梱音声がある文は、「音声データを作成」で作る対象から外します。
+- Ogg Opus を再生できないブラウザ（Safari 18.3 以前など）では同梱音声を使わず、合成またはブラウザ内蔵の音声で話します。
+- 自作の質問や、文を書き換えた答えは同梱音声の対象外です。これまでどおり合成します。
+
+既定の質問・答えの文を変えたら、次のスクリプトで作り直します。E2E テストは、同梱音声が既定の文とずれていると失敗します。
+
+```bash
+node scripts/gen_question_voice.mjs list                                # 対象の文とファイル名
+node scripts/gen_question_voice.mjs synth --credentials <サービスアカウント.json>  # Vertex AI の Gemini TTS で合成（未合成の文だけ）
+node scripts/gen_question_voice.mjs encode                              # Opus に圧縮して index.json を書く
+```
+
+合成した元の音声（24 kHz の PCM）は `outputs/question-voice/raw/` に残ります（Git の管理外）。圧縮の設定（`--bitrate`）を変えて作り直す場合、認証情報は不要です。モデル・話者・口調は `--model`・`--voice`・`--style` で指定します（既定は `gemini-2.5-pro-tts`・`Zephyr`・アプリの Gemini 口調指示の既定値）。
+
 ## 🛠 技術スタック
 - **Frontend:** HTML, JavaScript (ES modules), CSS (Vanilla)
 - **AI/ML:** [MediaPipe Vision](https://developers.google.com/mediapipe/solutions/vision/face_landmarker)

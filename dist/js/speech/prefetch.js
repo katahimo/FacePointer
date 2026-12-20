@@ -9,6 +9,7 @@ import {
 } from "./tts.js";
 import { AUDIO_MIN_BYTES, audioCacheKey, db, getCachedAudioKeys, setCachedAudio } from "./audio-cache.js";
 import { waitForSpeechIdle } from "./speak.js";
+import { getBundledVoiceTexts } from "./bundled-voice.js";
 import { renderAudioCacheSummary, updateAudioCacheSummary } from "../settings/voice-settings.js";
 
 // 前もって音声にしておく文: パネルを選んですぐ話す文（用意したパネル・質問と答え）だけ。
@@ -47,12 +48,12 @@ function getPrefetchIntervalMs() {
     return 150;
 }
 
-// まだ音声にしていない文
+// まだ音声にしていない文（リポジトリに入れた質問モードの音声がある文は作らない）
 export async function getMissingPrefetchPhrases() {
-    const saved = await getCachedAudioKeys();
+    const [saved, bundled] = await Promise.all([getCachedAudioKeys(), getBundledVoiceTexts()]);
     const missing = [];
     for (const text of collectPrefetchPhrases()) {
-        if (!saved.has(audioCacheKey(text))) missing.push(text);
+        if (!saved.has(audioCacheKey(text)) && !bundled.has(text)) missing.push(text);
     }
     return missing;
 }

@@ -1,6 +1,7 @@
-// 文を読み上げる（保存した音声 → 合成 → ブラウザの音声）
+// 文を読み上げる（保存した音声 → リポジトリに入れた質問モードの音声 → 合成 → ブラウザの音声）
 import { canSynthesizeSpeech, getTtsProvider, parseTtsRateLimit, synthesizeSpeech, ttsSettings } from "./tts.js";
 import { AUDIO_MIN_BYTES, audioCacheKey, deleteCachedAudio, getCachedAudio, setCachedAudio } from "./audio-cache.js";
+import { getBundledVoice } from "./bundled-voice.js";
 
 let voices = [];
 export let preferredVoice = null;
@@ -39,6 +40,13 @@ async function speakGemini(text, silent = false) {
         if (await playBlob(cachedBlob) !== "invalid") return true;
         deleteCachedAudio(cacheKey);
         return !isLatest();
+    }
+
+    // 質問モードの文は、リポジトリに入れた音声で話す（API Key が無くても、合成の回数を使わずに話せる）
+    const bundledBlob = await getBundledVoice(phrase);
+    if (bundledBlob) {
+        if (silent || !isLatest()) return true;
+        if (await playBlob(bundledBlob) !== "invalid") return true;
     }
 
     // 別の文に切り替わっていれば、この文をブラウザの音声で話さない

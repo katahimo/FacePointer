@@ -100,6 +100,50 @@ test("体がつらい？・どこが痛い？・痛さは？・かゆい所は�
     }
 });
 
+test("既定の質問文と答えの文には、すべてリポジトリに入れた音声がある", async ({ page }) => {
+    await openApp(page);
+    const result = await page.evaluate(async () => {
+        const { getPresetQuestionPhrases } = await import("/js/question/model.js");
+        const index = await (await fetch("media/voice/index.json")).json();
+        const phrases = getPresetQuestionPhrases();
+        const files = index.files;
+        const broken = [];
+        for (const file of new Set(Object.values(files))) {
+            const response = await fetch(`media/voice/${file}`);
+            const bytes = new Uint8Array(await response.arrayBuffer());
+            if (!response.ok || String.fromCharCode(...bytes.slice(0, 4)) !== "OggS") broken.push(file);
+        }
+        return {
+            missing: phrases.filter(text => !files[text]),
+            extra: Object.keys(files).filter(text => !phrases.includes(text)),
+            broken
+        };
+    });
+    // 足りないときは node scripts/gen_question_voice.mjs synth → encode で作る
+    expect(result).toEqual({ missing: [], extra: [], broken: [] });
+});
+
+test("API Key が無くても、質問の答えはリポジトリに入れた音声で話す", async ({ page }) => {
+    await page.addInitScript(() => {
+        window.__browserSpoken = [];
+        window.speechSynthesis.speak = (utterance) => {
+            window.__browserSpoken.push(utterance.text);
+            setTimeout(() => utterance.onend?.(), 0);
+        };
+    });
+    const voiceRequests = [];
+    page.on("request", (request) => {
+        if (/\/media\/voice\/[0-9a-f]+\.ogg$/.test(request.url())) voiceRequests.push(request.url());
+    });
+    await openApp(page);
+    const index = await page.evaluate(async () => (await fetch("media/voice/index.json")).json());
+    await page.locator("#question-mode-bar .question-mode-btn", { hasText: "暑い？寒い？" }).click();
+    await page.locator(GRID_PANELS, { hasText: "暑い" }).first().click();
+    await expect.poll(() => voiceRequests.some(url => url.endsWith(`/media/voice/${index.files["暑いです。"]}`))).toBe(true);
+    await waitConfirmHidden(page);
+    expect(await page.evaluate(() => window.__browserSpoken)).not.toContain("暑いです。");
+});
+
 test("答えを編集した質問にも後から増えた答えが入り、外した答えは戻らない", async ({ page }) => {
     // 否定の答えを足す前に、どこが痛い？の答えを外して保存していた設定（knownAnswerKeys なし）
     await openApp(page, {

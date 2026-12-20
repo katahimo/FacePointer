@@ -336,6 +336,17 @@ export function getQuestionAnswers(q, { customPanels = panelStore.simpleCustomPa
     return [...new Set(keys)].map(key => candidates.get(key)).filter(Boolean);
 }
 
+// 既定の質問（既定で出さない質問も含む）の質問文と、既定の並びの答えの文。読み上げない質問（相づち）の質問文は除く。
+// リポジトリに入れる質問モードの音声（scripts/gen_question_voice.mjs → dist/media/voice/）はこの文で作る
+export function getPresetQuestionPhrases() {
+    const phrases = [];
+    QUESTION_PRESETS.forEach((q) => {
+        if (!q.silent) phrases.push(q.question);
+        getQuestionAnswers(q, { customPanels: [], answerLayouts: {} }).forEach(answer => phrases.push(buildSimpleSentence(answer)));
+    });
+    return [...new Set(phrases.map(p => (p || "").trim()).filter(Boolean))];
+}
+
 // 出す質問（設定 → 質問でチェックしたもの）。質問モードの上のボタンと設定の「今すぐ質問する」で共通
 export function getVisibleQuestions() {
     const hidden = new Set(questionStore.questionConfig.hiddenIds);

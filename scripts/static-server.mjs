@@ -17,6 +17,7 @@ const TYPES = {
     ".png": "image/png",
     ".webp": "image/webp",
     ".svg": "image/svg+xml",
+    ".ogg": "audio/ogg",
     ".wasm": "application/wasm",
     ".task": "application/octet-stream"
 };
